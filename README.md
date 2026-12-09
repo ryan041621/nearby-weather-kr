@@ -1,11 +1,11 @@
 # 내 주변 날씨 아키텍처와 배포
 
-[내 주변 날씨](https://nearby-weather-kr.pages.dev/)는 휴대폰 브라우저에서 현재 위치의 날씨를 보여주는 정적 웹사이트예요. 소스는 비공개 깃허브 저장소에 있고, GitHub Actions가 Cloudflare Pages에 자동으로 배포해요.
+[내 주변 날씨](https://nearby-weather-kr.pages.dev/)는 휴대폰 브라우저에서 현재 위치의 날씨를 보여주는 정적 웹사이트예요. 소스는 공개 깃허브 저장소에 있고, GitHub Actions가 Cloudflare Pages에 자동으로 배포해요.
 
 | 항목 | 현재 구성 |
 | --- | --- |
 | 사이트 주소 | [nearby-weather-kr.pages.dev](https://nearby-weather-kr.pages.dev/) |
-| 소스 저장소 | [ryan041621/nearby-weather-kr](https://github.com/ryan041621/nearby-weather-kr) · 비공개 |
+| 소스 저장소 | [ryan041621/nearby-weather-kr](https://github.com/ryan041621/nearby-weather-kr) · 공개 |
 | 운영 브랜치 | `main` |
 | Cloudflare Pages 프로젝트 | `nearby-weather-kr` |
 | 배포 설정 | [`.github/workflows/deploy.yml`](https://github.com/ryan041621/nearby-weather-kr/blob/main/.github/workflows/deploy.yml) |
@@ -38,7 +38,7 @@
 | `district-data-license.txt` | 행정구역 데이터 출처와 라이선스 |
 | `.github/workflows/deploy.yml` | `main` 변경 시 실행되는 Cloudflare 자동 배포 설정 |
 
-깃허브에서 로그인하고 **Code → Download ZIP**을 누르면 전체 파일을 내려받을 수 있어요. VS Code에서 직접 수정하고 깃허브에 다시 올리려면 **저장소를 복제(clone)**해서 작업하면 돼요.
+공개 저장소는 로그인 없이 볼 수 있고, **Code → Download ZIP**으로 전체 파일을 내려받을 수 있어요. VS Code에서 직접 수정하고 깃허브에 다시 올리려면 **저장소를 복제(clone)**해서 작업하면 돼요. 이 저장소에 푸시하려면 쓰기 권한이 있는 깃허브 계정이 필요해요.
 
 ```powershell
 git clone https://github.com/ryan041621/nearby-weather-kr.git
