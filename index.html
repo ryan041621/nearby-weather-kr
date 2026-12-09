@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2d">
+<meta name="description" content="현재 위치와 국내 주요 도시의 날씨를 한눈에 확인하세요.">
+<title>내 주변 날씨</title>
+<style>
+:root{color-scheme:dark;--text:#f0f5fd;--muted:#b0bdd3;--line:#ffffff27;--sky:#cde6ff;--ink:#0e1a2c}
+*{box-sizing:border-box}body{margin:0;background:#101a2d;color:var(--text);font:1rem/1.5 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:65rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+h1,h2,p{margin:0}h1{font-size:clamp(1.3rem,4vw,1.65rem);letter-spacing:-.045em}h2{font-size:1.15rem}button,select{font:inherit;color:inherit}button,select,a{touch-action:manipulation}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bcdfff;outline-offset:4px}button{cursor:pointer}button:disabled,select:disabled{opacity:.7;cursor:wait}a{color:inherit;text-underline-offset:.25em}.sub{color:var(--muted);font-size:.875rem}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:1.75rem;padding:clamp(1.25rem,5vw,2.75rem);background:linear-gradient(135deg,#233b61 4%,#1f3658 45%,#455a85 100%);isolation:isolate}
+.hero[data-sky=day]{background:linear-gradient(135deg,#23496e,#386e9e)}
+.hero[data-sky=night]{background:linear-gradient(135deg,#172745,#393b69)}
+.hero[data-weather=cloud]{background:linear-gradient(135deg,#273d58,#536981)}
+.hero[data-weather=rain]{background:linear-gradient(135deg,#192d46,#2f5472)}
+.hero[data-weather=snow]{background:linear-gradient(135deg,#253759,#536b8d)}
+.hero[data-weather=fog]{background:linear-gradient(135deg,#283b52,#536577)}
+.hero[data-weather=storm]{background:linear-gradient(135deg,#221f3e,#43395d)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 85% 32%,#d4e9ff28,transparent 43%)}
+.hero:is([data-weather=rain],[data-weather=storm])::before{
+  background:repeating-linear-gradient(117deg,transparent 0 19px,#d3ebff24 20px 21px,transparent 22px 28px);
+  mask-image:radial-gradient(ellipse at 92% 24%,#000 0%,transparent 65%)}
+.hero-icon{position:absolute;top:clamp(3.5rem,8vw,4.5rem);right:clamp(1.2rem,8vw,5rem);
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;
+  font-size:clamp(3.35rem,13.2vw,7.3rem);line-height:1;pointer-events:none;z-index:-1;
+  filter:drop-shadow(0 .35rem .8rem #111b3566)}
+.place{font-size:1rem;font-weight:700;color:#eaf3ff}.temp{font-size:clamp(4rem,13vw,8rem);line-height:1.12;font-weight:550;letter-spacing:-.085em;margin:.25rem 0 .2rem}.condition{font-size:1.15rem;font-weight:650}.range{margin-top:.35rem;color:#e6edf8;font-size:.94rem}.range span{display:inline-block;margin-right:.7rem}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.5rem;max-width:34rem}.actions :is(button,select){width:100%;min-height:3.05rem;padding:.55rem .9rem;border-radius:.8rem;border:1px solid var(--line)}.actions button{color:var(--ink);background:#edf6ff;border-color:#edf6ff;font-weight:750}.actions select{background:#203653;appearance:none;padding-right:2.5rem}.select{position:relative}.select::after{content:"";width:.47rem;height:.47rem;position:absolute;right:1.05rem;top:1.1rem;transform:rotate(45deg);border-right:2px solid;border-bottom:2px solid;pointer-events:none}
+.status{font-size:.88rem;color:#edf3ff;margin-top:.7rem}.status:empty{display:none}.status[data-error=true]{background:#101a2d80;border-radius:.6rem;padding:.45rem .65rem}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}.metric,.forecast{background:#18253a;border:1px solid var(--line);border-radius:1.05rem}.metric{padding:.75rem clamp(.55rem,2.3vw,1.1rem)}.metric strong{display:block;font-size:clamp(1.14rem,4.5vw,1.55rem);margin-top:.2rem}.forecast{padding:clamp(.8rem,3vw,1.35rem)}.forecast h2{margin-bottom:.65rem}.hours{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,1fr)}.hours li{text-align:center;padding:.5rem .25rem}.hours li+li{border-left:1px solid var(--line)}.hours span,.hours strong,.hours small{display:block}.hours small{font-size:.85rem;color:#b9dcff}.icon{margin:.1rem 0;font-size:1.4rem;line-height:1.45}footer{margin-top:1rem}.empty{display:block}
+@media(max-width:460px){.hours{grid-template-columns:repeat(3,1fr);row-gap:.25rem}.hours li:nth-child(4){border-left:0}.hours li:nth-child(n+4){border-top:1px solid var(--line)}.actions{grid-template-columns:1fr}.sub{font-size:.875rem}}
+</style>
+<script src="districts.js" defer></script>
+<script src="weather.js?v=3" defer></script>
+</head>
+<body>
+<main>
+<header><h1>내 주변 날씨</h1><span class="sub">한국 시간</span></header>
+<section class="hero" aria-label="현재 날씨">
+  <span class="hero-icon" id="hero-icon" aria-hidden="true"></span>
+  <p class="place" id="place">서울</p>
+  <p class="temp" id="temp" aria-label="현재 기온">—</p>
+  <p class="condition" id="condition">날씨 불러오는 중</p>
+  <p class="range"><span id="high">최고 —</span><span id="low">최저 —</span></p>
+  <div class="actions">
+    <button type="button" id="locate">내 위치 날씨 보기</button>
+    <div class="select"><select id="city" aria-label="다른 도시 선택">
+      <option value="">도시 선택</option><option value="서울" selected>서울</option><option>인천</option><option>수원</option><option>대전</option><option>대구</option><option>광주</option><option>부산</option><option>울산</option><option>제주</option>
+    </select></div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</section>
+<section class="metrics" aria-label="날씨 상세">
+  <div class="metric"><span class="sub">체감온도</span><strong id="feels">—</strong></div>
+  <div class="metric"><span class="sub">습도</span><strong id="humidity">—</strong></div>
+  <div class="metric"><span class="sub">오늘 강수확률</span><strong id="rain">—</strong></div>
+</section>
+<section class="forecast" aria-label="시간별 예보"><h2>앞으로 6시간</h2><p id="empty" class="sub empty">날씨를 조회하면 시간별 예보가 표시돼요.</p><ul id="hours" class="hours"></ul></section>
+<footer class="sub">날씨 데이터 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · 위치는 날씨 조회에 사용돼요.<br>행정구역 경계 <a href="https://sgis.kostat.go.kr/" target="_blank" rel="noopener noreferrer">통계청 SGIS</a> (<a href="https://www.kogl.or.kr/info/licenseType1.do" target="_blank" rel="noopener noreferrer">공공누리 제1유형</a>) · 가공 <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener noreferrer">vuski/admdongkor</a> · <a href="district-data-license.txt">CC BY 4.0</a></footer>
+</main>
+</body>
+</html>
+
